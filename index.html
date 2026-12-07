@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-As78xKRw0Y8IQNVl2dgmXpIEviqIzSwHkApWFweILEM=' 'sha256-tTyxcNKrDQIssFo7uYvbXJOeIPSKL0x3PHLoFFtekw8=' 'sha256-Z8syb/uX9LZJ73nLuPmy4NoUucacX/JdhiurNYQ79Ls='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -649,7 +651,7 @@ if (typeof module !== 'undefined') module.exports = WA;
   function renderRecords(){
     const r = store.get();
     $('noRec').classList.toggle('hidden', r.length > 0);
-    $('records').innerHTML = r.map(x => `<li><b>${x.s}</b> · ${MODES[x.m]} · ${WA.THEMES[x.t] ? WA.THEMES[x.t][0] : x.t} · ${WA.LEVELS[x.l].name} · ${x.f}/${x.n} · ${fmt(x.sec)}</li>`).join('');
+    $('records').innerHTML = r.map(x => `<li><b>${+x.s || 0}</b> · ${MODES[x.m] || ''} · ${WA.THEMES[x.t] ? WA.THEMES[x.t][0] : ''} · ${(WA.LEVELS[x.l] || {name:''}).name} · ${+x.f || 0}/${+x.n || 0} · ${fmt(+x.sec || 0)}</li>`).join('');
   }
   $('clearRec').onclick = () => { store.set([]); renderRecords(); };
 
@@ -664,7 +666,7 @@ if (typeof module !== 'undefined') module.exports = WA;
   const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', HB_MS = 2500, LOST_MS = 10000, CONNECT_MS = 25000, MAX_RETRY = 25;
   const status = (txt, cls) => { const el = $('roomStatus'); el.textContent = txt; el.className = 'status' + (cls ? ' ' + cls : ''); };
   const netBadge = (txt, cls) => { const b = $('netState'); b.textContent = txt; b.className = 'netstate' + (cls ? ' ' + cls : ''); b.classList.toggle('hidden', !txt); };
-  const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PEER_SRC; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('No se pudo cargar el módulo online. Revisa la conexión a internet.')); }; document.head.appendChild(sc); });
+  const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PEER_SRC; if (!window.WA_PEER_SRC){ sc.integrity = 'nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; sc.crossOrigin = 'anonymous'; } sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('No se pudo cargar el módulo online. Revisa la conexión a internet.')); }; document.head.appendChild(sc); });
   const peerId = c => 'wordarena-v1-' + c.toLowerCase();
   const tok = (() => { try { let t = sessionStorage.getItem('wa.tok'); if (!t){ t = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('wa.tok', t); } return t; } catch { return Math.random().toString(36).slice(2, 12); } })();
   Object.assign(NET, {tok, last:0, hb:null, retry:0, guestTok:null, opened:false, ever:false, leaving:false, timer:null});
@@ -782,7 +784,7 @@ if (typeof module !== 'undefined') module.exports = WA;
 
   // --- mensajes ---
   function sendSync(){ const g = S.g; send({t:'sync', cfg:S.cfg, found:[...g.found], pts:g.pts, pen:g.pen, hints:g.hints, hintsUsed:g.hintsUsed, elapsed:g.over ? g.elapsed : (performance.now() - g.start) / 1000, over:g.over, complete:g.over && g.found.size === S.pz.words.length}); }
-  const cleanCfg = c => ({mode:c.mode === 'vs' ? 'vs' : 'coop', theme:WA.THEMES[c.theme] ? c.theme : 'animales', level:Math.min(7, Math.max(0, c.level|0)), n:Math.min(75, Math.max(3, c.n|0)), size:Math.min(30, Math.max(0, c.size|0)), dirs:(c.dirs || []).filter(d => d >= 0 && d < 8), time:c.time === 'cd' ? 'cd' : 'free', mins:Math.max(1, c.mins|0), seed:c.seed >>> 0});
+  const cleanCfg = (c, solo) => ({mode:c.mode === 'vs' ? 'vs' : (c.mode === 'coop' || !solo) ? 'coop' : 'solo', theme:WA.THEMES[c.theme] ? c.theme : 'animales', level:Math.min(7, Math.max(0, c.level|0)), n:Math.min(75, Math.max(3, c.n|0)), size:Math.min(30, Math.max(0, c.size|0)), dirs:(c.dirs || []).filter(d => d >= 0 && d < 8), time:c.time === 'cd' ? 'cd' : 'free', mins:Math.max(1, c.mins|0), seed:c.seed >>> 0});
   function newGameFrom(c){ try { S.cfg = cleanCfg(c); S.pz = WA.generate(S.cfg); } catch { toast('No se pudo crear la sopa recibida'); return false; } startGame(); return true; }
   function onMsg(m){
     if (!m || typeof m !== 'object' || m.t === 'ping') return;
@@ -801,7 +803,7 @@ if (typeof module !== 'undefined') module.exports = WA;
       const same = !!(S.g && S.cfg && S.cfg.seed === (m.cfg.seed >>> 0));
       if (!same && !newGameFrom(m.cfg)) return;
       const G = S.g;
-      (m.found || []).forEach(([i, w]) => { if (Number.isInteger(i) && !G.found.has(i)) found(i, w ? 1 : 0, 0, true); });
+      (m.found || []).forEach(([i, w]) => { if (Number.isInteger(i) && S.pz.places[i] && !G.found.has(i)) found(i, w ? 1 : 0, 0, true); });
       ['pts','pen','hints','hintsUsed'].forEach(k => { if (Array.isArray(m[k])) G[k] = m[k].map(Number); });
       if (!G.over) G.start = performance.now() - (+m.elapsed || 0) * 1000;
       updateHud(); toast('Partida sincronizada');
@@ -809,9 +811,9 @@ if (typeof module !== 'undefined') module.exports = WA;
       return;
     }
     if (!g) return;
-    if (m.t === 'found' && Number.isInteger(m.idx)) found(m.idx, m.who ? 1 : 0, +m.pts || 0);
+    if (m.t === 'found' && Number.isInteger(m.idx) && S.pz.places[m.idx]) found(m.idx, m.who ? 1 : 0, +m.pts || 0);
     else if (m.t === 'state'){ ['pts','pen','hints','hintsUsed'].forEach(k => { if (Array.isArray(m[k])) g[k] = m[k].map(Number); }); updateHud(); }
-    else if (m.t === 'hint' && Number.isInteger(m.idx)) pulse(m.idx);
+    else if (m.t === 'hint' && Number.isInteger(m.idx) && S.pz.places[m.idx]) pulse(m.idx);
     else if (m.t === 'end') finish(!!m.complete);
   }
   $('goRoom').onclick = () => show('room');
@@ -831,7 +833,7 @@ if (typeof module !== 'undefined') module.exports = WA;
   const sala = location.hash.match(/#sala=([A-Za-z0-9]{6})/);
   if (sala){ show('room'); $('joinCode').value = sala[1].toUpperCase(); joinRoom(sala[1]); }
   const m = location.hash.match(/#g=([\w-]+)/);
-  if (m){ try { const c = WA.decode(m[1]); applyCfg(c); show('config'); generate(c); } catch { toast('Enlace no válido'); } }
+  if (m){ try { const c = cleanCfg(WA.decode(m[1]), true); applyCfg(c); show('config'); generate(c); } catch { toast('Enlace no válido'); } }
   window.WordArena = {WA, S, bus, NET}; // acceso para pruebas y futura capa online
 })();
 </script>
