@@ -1,0 +1,838 @@
+<p>prueba</p>
+  línea 2 ${x} `t`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>WORD ARENA — Sopa de letras</title>
+<style>
+:root{--bg:#111111;--panel:#1b1b1b;--line:#2c2c2c;--or:#F59E0B;--wh:#FFFFFF;--mut:#a3a3a3;--p1:#FFE0A3;--p2:#BAE6FD;--bad:#EF4444;--cell:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--wh);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.logo{font-size:20px;font-weight:900;letter-spacing:3px;cursor:pointer;user-select:none}
+.logo span{color:var(--or)}
+.screen{display:none;max-width:1200px;margin:0 auto;padding:16px}
+.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;text-transform:uppercase;letter-spacing:1.5px;color:var(--or);margin-bottom:10px}
+.btn{background:var(--or);color:#111;border:0;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;letter-spacing:.5px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--wh);border:1px solid #444}
+.btn.sm{padding:7px 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero{text-align:center;padding:34px 10px 24px}
+.hero h1{font-size:clamp(38px,9vw,72px);font-weight:900;letter-spacing:4px;line-height:1}
+.hero h1 span{color:var(--or)}
+.hero p{color:var(--mut);margin:12px 0 22px}
+.hero .row{justify-content:center}
+.grid2{display:grid;gap:14px}
+@media(min-width:800px){.grid2{grid-template-columns:1fr 1fr}}
+ol.rec{padding-left:22px}
+ol.rec li{padding:4px 0;border-bottom:1px solid var(--line);color:var(--mut)}
+ol.rec b{color:var(--wh)}
+.muted{color:var(--mut);font-size:13px}
+/* config */
+.form{display:grid;gap:14px}
+@media(min-width:800px){.form{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:6px}
+select,input[type=number],input[type=text]{width:100%;background:#0c0c0c;border:1px solid #3a3a3a;border-radius:10px;padding:10px}
+input[type=number]{max-width:110px}
+.seg{display:flex;border:1px solid #3a3a3a;border-radius:10px;overflow:hidden}
+.seg button{flex:1;background:#0c0c0c;border:0;padding:10px 6px;cursor:pointer;font-weight:700}
+.seg button.on{background:var(--or);color:#111}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--mut)}
+.dirs{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+.dirs button{height:44px;border-radius:10px;border:1px solid #3a3a3a;background:#0c0c0c;font-size:20px;cursor:pointer}
+.dirs button.on{background:var(--or);color:#111;border-color:var(--or)}
+.dirs .c{visibility:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.chips li{background:#0c0c0c;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;letter-spacing:.5px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sum span{background:#0c0c0c;border:1px solid #333;border-radius:8px;padding:6px 10px;font-weight:700}
+.sum span b{color:var(--or)}
+/* game */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:10px;color:var(--mut);letter-spacing:1px;font-weight:600}
+.stat.warn{border-color:var(--bad);color:var(--bad)}
+.bar .sp{flex:1}
+.players{display:flex;gap:8px;margin-bottom:10px}
+.players button{flex:1;border-radius:10px;padding:8px;border:2px solid #333;background:var(--panel);font-weight:800;cursor:pointer}
+.players button.on.p1{border-color:var(--or);color:var(--or)}
+.players button.on.p2{border-color:var(--p2);color:var(--p2)}
+.gmain{display:grid;gap:14px}
+@media(min-width:900px){.gmain{grid-template-columns:minmax(0,1fr) 280px;align-items:start}}
+.bwrap{display:flex;justify-content:center;align-items:flex-start}
+#board{display:grid;gap:1px;background:#3a3a3a;border:2px solid var(--or);border-radius:8px;overflow:hidden;width:100%;flex-shrink:0;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+.cell{background:var(--wh);color:#111;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-weight:800;font-size:calc(var(--cell)*.58);line-height:1;cursor:pointer}
+.cell.f1{background:var(--p1)}
+.cell.f2{background:var(--p2)}
+.cell.miss{background:#d4d4d4;color:#b91c1c}
+.cell.pend{outline:3px solid var(--or);outline-offset:-3px}
+.cell.sel{background:var(--or)!important;color:#111}
+.cell.bad{background:var(--bad)!important;color:#fff}
+.cell.hint{animation:pulse .5s 4 alternate}
+@keyframes pulse{to{background:var(--or);transform:scale(1.15)}}
+.words{list-style:none;display:flex;flex-wrap:wrap;gap:6px;max-height:calc(100dvh - 190px);overflow:auto}
+.words li{background:var(--panel);border:1px solid #333;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;letter-spacing:.5px}
+.words li.d1{text-decoration:line-through;color:#111;background:var(--p1);border-color:var(--p1)}
+.words li.d2{text-decoration:line-through;color:#111;background:var(--p2);border-color:var(--p2)}
+.words li.m{color:#f87171;border-color:#7f1d1d}
+/* results */
+.big{font-size:48px;font-weight:900;color:var(--or);line-height:1}
+table.res{width:100%;border-collapse:collapse;margin:12px 0}
+table.res td{padding:6px 0;border-bottom:1px solid var(--line)}
+table.res td:last-child{text-align:right;font-weight:800}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--or);color:#111;font-weight:800;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.code{font-size:clamp(34px,10vw,48px);font-weight:900;letter-spacing:8px;color:var(--or);line-height:1.1}
+.status{color:var(--mut);margin-top:6px}
+.status.ok{color:#4ade80}.status.err{color:#f87171}
+.players.net button{cursor:default}
+.netstate{font-size:12px;font-weight:800;color:#4ade80}.netstate.err{color:#f87171}
+.hidden{display:none!important}
+@media(orientation:landscape) and (max-height:560px){
+  body.ingame .top{display:none}
+  #s-game.active{display:grid;height:100dvh;overflow:hidden;grid-template-columns:auto minmax(200px,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;padding:8px;max-width:none}
+  #s-game .gmain{display:contents}
+  #s-game .bwrap{grid-column:1;grid-row:1/4}
+  #s-game .bar,#s-game .players{grid-column:2;margin:0}
+  #s-game .gmain>.card{grid-column:2;grid-row:3;padding:10px;min-height:0;overflow:auto}
+  #s-game .words{max-height:none}
+}
+@media(max-width:520px){.screen{padding:10px}.card{padding:12px}.stat{padding:5px 9px}.btn{padding:10px 14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo" id="logo">WORD<span>ARENA</span></div><span class="muted" id="topInfo"></span></header>
+
+<!-- INICIO -->
+<section class="screen active" id="s-home">
+  <div class="hero">
+    <h1>WORD<span>ARENA</span></h1>
+    <p>Sopas de letras aleatorias · 10 temáticas · 8 niveles</p>
+    <div class="row"><button class="btn" id="goConfig">JUGAR</button><button class="btn ghost" id="quick">Partida rápida</button><button class="btn ghost" id="goRoom">SALA ONLINE</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Récords</h2><ol class="rec" id="records"></ol><p class="muted" id="noRec">Aún no hay récords.</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" id="clearRec">Borrar récords</button></div></div>
+    <div class="card"><h2>Cómo jugar</h2><p class="muted">Arrastra con el ratón o el dedo desde la primera hasta la última letra de una palabra. Valen las 8 direcciones activadas, también al revés. Cada palabra puntúa según lo difícil que es encontrarla: su dirección (al revés y en diagonal vale más), lo camuflada que está entre letras parecidas, su longitud y el nivel. Las pistas restan puntos. En los modos de 2 jugadores el tablero es compartido: toca J1 o J2 antes de marcar para asignar la palabra. En 1 VS 1 cada jugador tiene 2 pistas propias y, si hay empate a puntos, gana quien tenga más palabras y luego quien haya usado menos pistas.</p></div>
+  </div>
+</section>
+
+<!-- CONFIGURACIÓN -->
+<section class="screen" id="s-config">
+  <div class="card">
+    <h2>Configurar partida</h2>
+    <div class="form">
+      <div><label class="f">Modo</label><div class="seg" id="mode"><button data-v="solo" class="on">Solitario</button><button data-v="coop">Cooperativo</button><button data-v="vs">1 VS 1</button></div><p class="muted" id="modeInfo" style="margin-top:6px"></p></div>
+      <div><label class="f" for="theme">Temática</label><select id="theme"></select></div>
+      <div><label class="f" for="level">Dificultad</label><select id="level"></select></div>
+      <div><label class="f" for="count">Número de palabras</label>
+        <div class="row"><input type="number" id="count" min="3"><label class="chk"><input type="checkbox" id="rnd"> Aleatorio en el rango</label></div>
+        <p class="muted" id="rangeInfo" style="margin-top:6px"></p></div>
+      <div><label class="f" for="size">Tamaño del tablero</label><select id="size"></select></div>
+      <div><label class="f" for="tmode">Tiempo</label>
+        <div class="row"><select id="tmode" style="max-width:180px"><option value="free">Libre</option><option value="cd">Contrarreloj</option></select><input type="number" id="mins" min="1" max="120" title="Minutos"><span class="muted" id="minsLbl">min</span></div></div>
+      <div><label class="f">Direcciones permitidas</label><div class="dirs" id="dirs"></div></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-go="home">Volver</button><button class="btn" id="gen">GENERAR SOPA</button></div>
+  </div>
+  <div class="card hidden" id="preview">
+    <h2>Vista previa</h2>
+    <div class="sum" id="sum"></div>
+    <ul class="chips" id="pwords"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="regen">Regenerar</button><button class="btn ghost" id="share">Copiar enlace</button><button class="btn" id="start">EMPEZAR</button></div>
+    <input type="text" id="shareUrl" class="hidden" readonly style="margin-top:10px">
+  </div>
+</section>
+
+<!-- SALA ONLINE -->
+<section class="screen" id="s-room">
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <h2>Sala online</h2>
+    <p class="muted">Cooperativo o 1 VS 1 con otra persona desde otro dispositivo, en cualquier red (wifi o datos). Uno crea la sala y el otro se une con el código.</p>
+    <div id="roomStart">
+      <div class="row" style="margin-top:14px"><button class="btn" id="mkRoom">CREAR SALA</button></div>
+      <label class="f" for="joinCode" style="margin-top:18px">Unirse con código</label>
+      <div class="row"><input type="text" id="joinCode" maxlength="6" placeholder="K7P2QX" autocomplete="off" style="max-width:170px;text-transform:uppercase;letter-spacing:4px;font-weight:800"><button class="btn ghost" id="joinBtn">UNIRSE</button></div>
+    </div>
+    <div id="roomInfo" class="hidden" style="margin-top:14px">
+      <div class="code" id="roomCode">------</div>
+      <p id="roomStatus" class="status"></p>
+      <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="copyRoom">Copiar invitación</button><button class="btn hidden" id="roomCfg">CONFIGURAR PARTIDA</button></div>
+      <input type="text" id="roomUrl" class="hidden" readonly style="margin-top:10px">
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="leaveRoom">Salir de la sala</button><button class="btn ghost sm" data-go="home">Inicio</button></div>
+  </div>
+</section>
+
+<!-- JUEGO -->
+<section class="screen" id="s-game">
+  <div class="bar">
+    <div class="stat"><small>TIEMPO</small><span id="gTime">0:00</span></div>
+    <div class="stat"><small id="gScoreLbl">PUNTOS</small><span id="gScore">0</span></div>
+    <div class="stat"><small>PALABRAS</small><span id="gFound">0/0</span></div>
+    <span class="sp"></span>
+    <span class="netstate hidden" id="netState"></span>
+    <button class="btn ghost sm" id="hint">Pista</button>
+    <button class="btn ghost sm" id="quit">Rendirse</button>
+    <button class="btn sm hidden" id="backRes">Resultados</button>
+  </div>
+  <div class="players hidden" id="players"><button class="p1 on" data-p="0">J1 · <span>0</span></button><button class="p2" data-p="1">J2 · <span>0</span></button></div>
+  <div class="gmain">
+    <div class="bwrap"><div id="board"></div></div>
+    <div class="card" style="margin:0"><h2 id="wTitle">Palabras</h2><ul class="words" id="wlist"></ul></div>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section class="screen" id="s-results">
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <h2 id="rTitle">Resultados</h2>
+    <div class="big" id="rScore">0</div>
+    <p class="muted" id="rSub"></p>
+    <table class="res" id="rTable"></table>
+    <div id="rMissWrap" class="hidden"><p class="muted" style="margin-bottom:6px">No encontradas:</p><ul class="chips" id="rMiss"></ul></div>
+    <p class="status hidden" id="rWait">Esperando a que el anfitrión empiece otra partida…</p>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="seeSol">Ver solución</button><button class="btn ghost" id="again">Repetir sopa</button><button class="btn" id="newG">Nueva partida</button></div>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<!-- NÚCLEO: sin DOM. Reutilizable por un futuro servidor o modo online -->
+<script id="core">
+const WA = (() => {
+  // Direcciones [dFila, dColumna]: → ↘ ↓ ↙ ← ↖ ↑ ↗
+  const DIRS = [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];
+  const ALL = [0,1,2,3,4,5,6,7];
+  const LEVELS = [
+    {name:'Muy fácil',  min:5,  max:8,  size:8,  dirs:[0,2]},
+    {name:'Fácil',      min:10, max:12, size:10, dirs:[0,2]},
+    {name:'Normal',     min:15, max:20, size:12, dirs:[0,1,2]},
+    {name:'Intermedio', min:20, max:25, size:14, dirs:[0,1,2,7]},
+    {name:'Difícil',    min:25, max:35, size:16, dirs:[0,1,2,7,4,6]},
+    {name:'Muy difícil',min:35, max:45, size:18, dirs:ALL},
+    {name:'Experto',    min:45, max:60, size:20, dirs:ALL},
+    {name:'Extremo',    min:60, max:75, size:22, dirs:ALL, multi:true}
+  ];
+  const LIMIT = {solo:60, coop:75, vs:75};
+  const MIN_SIZE = 8, MAX_SIZE = 30;
+  const FILL = 'EEEEEEAAAAAAOOOOOSSSSRRRRNNNNIIIIIDDDLLLLCCCTTTUUUMMPPBGVYQHFZJÑXKW';
+
+  const THEMES = {
+    animales:['Animales','PERRO GATO CABALLO VACA OVEJA CABRA CERDO CONEJO RATON LEON TIGRE LOBO ZORRO OSO PANDA KOALA CANGURO JIRAFA CEBRA ELEFANTE RINOCERONTE HIPOPOTAMO MONO GORILA CHIMPANCE CAMELLO DROMEDARIO LLAMA ALPACA CIERVO ALCE BUFALO BISONTE JABALI ARDILLA CASTOR NUTRIA FOCA MORSA DELFIN BALLENA TIBURON PULPO CALAMAR MEDUSA CANGREJO LANGOSTA GAMBA TORTUGA LAGARTO IGUANA COCODRILO SERPIENTE COBRA VIBORA RANA SAPO SALAMANDRA AGUILA HALCON BUHO LECHUZA LORO CUERVO PALOMA GORRION PINGUINO FLAMENCO AVESTRUZ PAVO GALLINA PATO GANSO CISNE CIGUEÑA COLIBRI ABEJA AVISPA HORMIGA MARIPOSA MOSCA MOSQUITO ARAÑA ESCORPION GRILLO SALTAMONTES CARACOL LOMBRIZ ERIZO MURCIELAGO TOPO HAMSTER CHINCHILLA LINCE GUEPARDO JAGUAR PUMA LEOPARDO PANTERA HIENA CHACAL COYOTE MAPACHE TEJON COMADREJA HURON'],
+    deportes:['Deportes','FUTBOL BALONCESTO TENIS PADEL GOLF RUGBY BEISBOL VOLEIBOL BALONMANO HOCKEY CRICKET BOXEO JUDO KARATE TAEKWONDO ESGRIMA LUCHA NATACION WATERPOLO SURF VELA REMO PIRAGUISMO BUCEO CICLISMO ATLETISMO MARATON TRIATLON ESQUI SNOWBOARD PATINAJE CURLING BIATLON ESCALADA ALPINISMO SENDERISMO GIMNASIA HALTEROFILIA TIRO EQUITACION POLO MOTOCROSS AUTOMOVILISMO KARTING SQUASH BADMINTON PINGPONG BILLAR DARDOS AJEDREZ PETANCA BOLOS FRONTON PELOTA CROSSFIT YOGA PILATES PARKOUR SKATE KICKBOXING SUMO DECATLON HEPTATLON SALTO PERTIGA JABALINA DISCO MARTILLO VALLAS RELEVOS SPRINT GOL PORTERO DELANTERO DEFENSA ARBITRO PENALTI CORNER RAQUETA CANASTA RED BALON MEDALLA TROFEO LIGA COPA ESTADIO ENTRENADOR'],
+    geografia:['Geografía','MONTAÑA VALLE RIO LAGO MAR OCEANO ISLA PENINSULA CABO GOLFO BAHIA PLAYA COSTA ACANTILADO DESIERTO SELVA BOSQUE PRADERA ESTEPA TUNDRA GLACIAR VOLCAN CRATER MESETA LLANURA COLINA CORDILLERA SIERRA CUMBRE PICO CAÑON CASCADA DELTA ESTUARIO ARCHIPIELAGO ATOLON ARRECIFE DUNA OASIS PANTANO MARISMA LAGUNA FIORDO ESTRECHO ISTMO CONTINENTE ECUADOR TROPICO MERIDIANO PARALELO LATITUD LONGITUD HEMISFERIO POLO ARTICO ANTARTIDA ALTITUD RELIEVE CLIMA MONZON TIFON HURACAN TORNADO SEISMO TERREMOTO TSUNAMI EROSION SEDIMENTO MAPA BRUJULA ESCALA LEYENDA NORTE SUR ESTE OESTE ORIENTE OCCIDENTE ATLAS GLOBO TERRITORIO FRONTERA REGION COMARCA PROVINCIA MANANTIAL AFLUENTE CAUCE CUENCA ORILLA ACUIFERO'],
+    paises:['Países y ciudades','ESPAÑA FRANCIA ITALIA PORTUGAL ALEMANIA GRECIA SUECIA NORUEGA FINLANDIA POLONIA RUSIA UCRANIA TURQUIA EGIPTO MARRUECOS ARGELIA NIGERIA KENIA SUDAFRICA ETIOPIA CHINA JAPON COREA INDIA TAILANDIA VIETNAM INDONESIA FILIPINAS AUSTRALIA CANADA MEXICO CUBA BRASIL ARGENTINA CHILE PERU COLOMBIA VENEZUELA URUGUAY PARAGUAY BOLIVIA ECUADOR IRLANDA ESCOCIA HOLANDA BELGICA SUIZA AUSTRIA HUNGRIA CROACIA RUMANIA ISLANDIA MADRID BARCELONA VALENCIA SEVILLA BILBAO MALAGA MURCIA ZARAGOZA GRANADA TOLEDO SALAMANCA LONDRES PARIS ROMA BERLIN LISBOA ATENAS VIENA PRAGA MOSCU DUBLIN AMSTERDAM BRUSELAS ESTAMBUL TOKIO PEKIN SEUL BANGKOK SIDNEY TORONTO CHICAGO MIAMI BOGOTA LIMA SANTIAGO CARACAS QUITO MONTEVIDEO CAIRO DUBAI'],
+    cine:['Cine y series','PELICULA SERIE ACTOR ACTRIZ DIRECTOR GUION ESCENA RODAJE CAMARA PLANO TOMA MONTAJE ESTRENO TAQUILLA CARTELERA BUTACA PANTALLA PROYECTOR TRAILER SECUELA PRECUELA SAGA TRILOGIA EPISODIO TEMPORADA CAPITULO PILOTO REPARTO PROTAGONISTA VILLANO HEROE DOBLAJE SUBTITULOS OSCAR GOYA FESTIVAL ALFOMBRA PREMIO COMEDIA DRAMA TERROR SUSPENSE THRILLER WESTERN MUSICAL ANIMACION DOCUMENTAL FANTASIA AVENTURA ACCION ROMANCE MISTERIO POLICIACO CORTOMETRAJE LARGOMETRAJE PRODUCTOR ESTUDIO DECORADO VESTUARIO MAQUILLAJE EFECTOS CROMA STREAMING SPOILER GUIONISTA CASTING EXTRA ESPECTADOR CRITICA CINEFILO PALOMITAS CLAQUETA FOTOGRAMA ENCUADRE ZOOM TRAVELLING SINOPSIS ARGUMENTO PERSONAJE CAMEO REMAKE SITCOM MINISERIE TELENOVELA CINE TELEVISION'],
+    musica:['Música','GUITARRA PIANO VIOLIN VIOLONCHELO CONTRABAJO BAJO BATERIA TAMBOR TROMPETA TROMBON SAXOFON CLARINETE FLAUTA OBOE FAGOT ARPA ACORDEON ARMONICA UKELELE BANJO MANDOLINA CASTAÑUELAS XILOFONO TECLADO SINTETIZADOR MICROFONO ALTAVOZ MELODIA RITMO ARMONIA ACORDE NOTA ESCALA PARTITURA PENTAGRAMA CLAVE COMPAS TEMPO SOLFEO CANCION ESTRIBILLO ESTROFA LETRA CORO SOLISTA ORQUESTA BANDA DIRECTOR CONCIERTO FESTIVAL GIRA DISCO ALBUM SINGLE VINILO ROCK POP JAZZ BLUES REGGAE SALSA FLAMENCO TANGO RUMBA BACHATA OPERA SINFONIA SONATA BALADA RAP HIPHOP TECHNO FUNK SOUL COUNTRY PUNK METAL TENOR SOPRANO BARITONO CONTRALTO DUETO TRIO CUARTETO AFINADOR METRONOMO'],
+    gastronomia:['Gastronomía','PAELLA TORTILLA GAZPACHO SALMOREJO CROQUETA JAMON CHORIZO QUESO PAN ACEITE VINAGRE SAL PIMIENTA AJO CEBOLLA TOMATE PATATA ARROZ PASTA PIZZA LASAÑA ESPAGUETIS RISOTTO SUSHI RAMEN TACO BURRITO HAMBURGUESA ENSALADA SOPA GUISO COCIDO FABADA LENTEJAS GARBANZOS ALUBIAS POLLO TERNERA CORDERO CERDO SALMON ATUN MERLUZA BACALAO SARDINA BOQUERON CALAMARES MEJILLONES GAMBAS PULPO HUEVO LECHE YOGUR MANTEQUILLA NATA AZUCAR HARINA CHOCOLATE GALLETA BIZCOCHO TARTA FLAN NATILLAS CHURROS TURRON HELADO MANZANA PLATANO NARANJA LIMON FRESA UVA SANDIA MELON PERA PIÑA MELOCOTON CEREZA KIWI MANGO AGUACATE ZANAHORIA LECHUGA PEPINO PIMIENTO BERENJENA CALABACIN ESPINACA BROCOLI SETAS ALBONDIGAS EMPANADA CEVICHE CUSCUS HUMMUS'],
+    tecnologia:['Tecnología','ORDENADOR PORTATIL TABLET MOVIL TECLADO RATON PANTALLA MONITOR IMPRESORA ESCANER ROUTER MODEM SERVIDOR PROCESADOR MEMORIA DISCO PLACA GRAFICA BATERIA CARGADOR CABLE USB WIFI BLUETOOTH INTERNET NAVEGADOR BUSCADOR CORREO WEB PAGINA ENLACE DOMINIO HOSTING NUBE SOFTWARE HARDWARE PROGRAMA APLICACION SISTEMA ARCHIVO CARPETA DESCARGA ALGORITMO CODIGO PYTHON JAVASCRIPT COMPILADOR DEPURADOR VARIABLE FUNCION BUCLE DATOS ROBOT DRON SENSOR CHIP TRANSISTOR CIRCUITO PIXEL RESOLUCION VIRUS ANTIVIRUS CONTRASEÑA CIFRADO FIREWALL HACKER BACKUP CRIPTOGRAFIA BLOCKCHAIN AURICULARES SMARTWATCH GPS BIT BYTE MEGABYTE GIGABYTE TERMINAL LINUX KERNEL SCRIPT FIBRA ANTENA SATELITE TELEFONO PROGRAMADOR DESARROLLADOR'],
+    videojuegos:['Videojuegos','CONSOLA MANDO JOYSTICK NIVEL JEFE PERSONAJE AVATAR PUNTUACION RECORD VIDAS MONEDAS PODER ARMADURA ESPADA ESCUDO POCION HECHIZO MAZMORRA MAPA MISION LOGRO TROFEO PARTIDA JUGADOR MULTIJUGADOR CAMPAÑA PLATAFORMAS ARCADE PUZLE ESTRATEGIA SHOOTER SIGILO SUPERVIVENCIA SANDBOX ROL RPG SPRITE TEXTURA RENDER MOTOR SHADER FPS LAG PING SERVIDOR CLAN GREMIO TORNEO ESPORTS STREAMER SPEEDRUN GAMEPLAY TUTORIAL CHECKPOINT GUARDADO CARGAR PAUSA REINICIAR CONTINUAR GAMEOVER BONUS COMBO EXPERIENCIA MAZO CARTAS INVENTARIO TESORO COFRE LLAVE PORTAL TELETRANSPORTE ENEMIGO ZOMBI DRAGON NAVE LASER MISIL TANQUE CARRERAS GAMEPAD VOLANTE PEDALES RETRO EMULADOR CARTUCHO EXPANSION PARCHE BETA SKIN LOOT'],
+    cultura:['Cultura general','HISTORIA ARTE CIENCIA FILOSOFIA LITERATURA POESIA NOVELA TEATRO PINTURA ESCULTURA ARQUITECTURA MUSEO BIBLIOTECA ENCICLOPEDIA DICCIONARIO IDIOMA ALFABETO GRAMATICA MATEMATICAS ALGEBRA GEOMETRIA FISICA QUIMICA BIOLOGIA ASTRONOMIA PLANETA GALAXIA UNIVERSO ESTRELLA COMETA ASTEROIDE ATOMO MOLECULA CELULA ADN ENERGIA GRAVEDAD EVOLUCION DEMOCRACIA REPUBLICA MONARQUIA IMPERIO CIVILIZACION PIRAMIDE FARAON CASTILLO CATEDRAL RENACIMIENTO BARROCO REVOLUCION CONSTITUCION PARLAMENTO ECONOMIA MONEDA CALENDARIO SIGLO MILENIO OLIMPIADA INVENTO IMPRENTA BRUJULA TELESCOPIO MICROSCOPIO VACUNA MEDICINA ANATOMIA ESQUELETO CEREBRO CORAZON MITOLOGIA LEYENDA FABULA REFRAN PROVERBIO ENIGMA ACERTIJO CURIOSIDAD SABIDURIA CONOCIMIENTO NOBEL HUMANISMO ILUSTRACION ARQUEOLOGIA FOSIL DINOSAURIO ECLIPSE EQUINOCCIO SOLSTICIO ORBITA LUNA SOL']
+  };
+
+  const norm = w => w.toUpperCase().replace(/Ñ/g,'\u0001').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\u0001/g,'Ñ').replace(/[^A-ZÑ]/g,'');
+  const BANKS = {};
+  for (const k in THEMES) BANKS[k] = [...new Set(THEMES[k][1].split(/\s+/).map(norm).filter(w => w.length >= 3))];
+
+  function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const shuffle = (arr, r) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const rev = w => [...w].reverse().join('');
+
+  // Elige n palabras sin duplicados ni palabras contenidas en otras (evita ambigüedades)
+  function pickWords(theme, n, maxLen, r){
+    const pool = shuffle(BANKS[theme].filter(w => w.length <= maxLen), r);
+    const out = [];
+    for (const w of pool){
+      if (out.length === n) break;
+      const wr = rev(w);
+      if (out.some(o => o.includes(w) || o.includes(wr) || w.includes(o) || wr.includes(o))) continue;
+      out.push(w);
+    }
+    return out.length === n ? out : null;
+  }
+
+  function lineCells(size, a, d, len){ const [dr, dc] = DIRS[d]; const r = Math.floor(a / size), c = a % size, cells = []; for (let i = 0; i < len; i++) cells.push((r + dr*i) * size + c + dc*i); return cells; }
+
+  // Busca apariciones de cada palabra en las 8 direcciones (para impedir duplicados accidentales)
+  function occurrences(grid, size, w){
+    const found = [], L = w.length;
+    for (let i = 0; i < grid.length; i++){
+      if (grid[i] !== w[0]) continue;
+      const r = Math.floor(i / size), c = i % size;
+      for (let d = 0; d < 8; d++){
+        const [dr, dc] = DIRS[d], er = r + dr*(L-1), ec = c + dc*(L-1);
+        if (er < 0 || ec < 0 || er >= size || ec >= size) continue;
+        let k = 1; while (k < L && grid[(r+dr*k)*size + c+dc*k] === w[k]) k++;
+        if (k === L){ const e = er*size + ec; found.push({key: Math.min(i,e) + '-' + Math.max(i,e), cells: lineCells(size, i, d, L)}); }
+      }
+    }
+    return found;
+  }
+
+  function build(words, size, dirs, r){
+    const grid = new Array(size*size).fill(''), places = [];
+    const order = [...words].sort((a, b) => b.length - a.length);
+    for (const w of order){
+      const L = w.length, any = [], over = [];
+      for (const d of dirs){
+        const [dr, dc] = DIRS[d];
+        for (let row = 0; row < size; row++){
+          const er = row + dr*(L-1); if (er < 0 || er >= size) continue;
+          for (let col = 0; col < size; col++){
+            const ec = col + dc*(L-1); if (ec < 0 || ec >= size) continue;
+            let ok = true, ov = 0;
+            for (let k = 0; k < L; k++){ const ch = grid[(row+dr*k)*size + col+dc*k]; if (ch){ if (ch !== w[k]){ ok = false; break; } ov++; } }
+            if (!ok || ov === L) continue;
+            const p = [row*size + col, d]; any.push(p); if (ov) over.push(p);
+          }
+        }
+      }
+      if (!any.length) return null;
+      const list = over.length && r() < 0.6 ? over : any;
+      const [start, d] = list[Math.floor(r() * list.length)];
+      const cells = lineCells(size, start, d, L);
+      cells.forEach((ci, k) => grid[ci] = w[k]);
+      places.push({word: w, start, end: cells[L-1], d, cells});
+    }
+    // Relleno aleatorio y eliminación de apariciones extra
+    const used = new Uint8Array(size*size); places.forEach(p => p.cells.forEach(c => used[c] = 1));
+    const letter = () => FILL[Math.floor(r() * FILL.length)];
+    for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = letter();
+    for (let iter = 0; iter < 80; iter++){
+      let clean = true;
+      for (const p of places){
+        const own = Math.min(p.start, p.end) + '-' + Math.max(p.start, p.end);
+        for (const o of occurrences(grid, size, p.word)){
+          if (o.key === own) continue;
+          clean = false;
+          const free = o.cells.filter(c => !used[c]);
+          if (!free.length) return null;
+          grid[free[Math.floor(r() * free.length)]] = letter();
+        }
+      }
+      if (clean) return {grid, places: words.map(w => places.find(p => p.word === w))};
+    }
+    return null;
+  }
+
+  // cfg: {theme, n, size (0 = auto), dirs, seed, level}
+  function generate(cfg){
+    const r = rng(cfg.seed), dirs = cfg.dirs && cfg.dirs.length ? cfg.dirs : ALL;
+    const lvl = LEVELS[cfg.level] || LEVELS[2];
+    let size = Math.max(MIN_SIZE, cfg.size || lvl.size), words = null;
+    const cap = cfg.n > 40 ? 9 : cfg.n > 20 ? 11 : 99; // con muchas palabras, preferir longitudes moderadas
+    while (!(words = pickWords(cfg.theme, cfg.n, Math.min(size, cap), r) || pickWords(cfg.theme, cfg.n, size, r))){ if (++size > MAX_SIZE) throw new Error('No hay suficientes palabras en la temática'); }
+    const letters = words.reduce((s, w) => s + w.length, 0);
+    const longest = Math.max(...words.map(w => w.length));
+    if (!cfg.size) size = Math.max(size, longest, Math.ceil(Math.sqrt(letters / 0.85)));
+    size = Math.min(size, MAX_SIZE);
+    for (; size <= MAX_SIZE; size++){
+      for (let t = 0; t < 10; t++){
+        const res = build(words, size, dirs, r);
+        if (res){ const pz = {size, words, grid: res.grid, places: res.places, seed: cfg.seed, enlarged: !!cfg.size && size > cfg.size}; if (!verify(pz)) continue; return pz; }
+      }
+    }
+    throw new Error('No se pudo generar la sopa');
+  }
+
+  // Comprueba que cada palabra está exactamente una vez y la sopa está completa
+  function verify(pz){
+    if (pz.places.length !== pz.words.length || pz.grid.some(ch => !ch)) return false;
+    return pz.places.every(p => p && p.cells.map(c => pz.grid[c]).join('') === p.word && occurrences(pz.grid, pz.size, p.word).length === (p.word === rev(p.word) ? 2 : 1));
+  }
+
+  // Devuelve el índice de la palabra seleccionada entre las celdas a y b, o -1
+  const match = (pz, a, b) => pz.places.findIndex(p => (p.start === a && p.end === b) || (p.start === b && p.end === a));
+
+  // Dificultad de encontrar cada palabra.
+  // Dirección: leer → es lo natural; vertical, diagonal y sobre todo al revés cuesta más.
+  const DIR_F = [1.0, 1.3, 1.15, 1.5, 1.35, 1.6, 1.4, 1.4]; // → ↘ ↓ ↙ ← ↖ ↑ ↗
+  // Camuflaje: cuántos "falsos inicios" (sus dos primeras letras juntas en otro sitio) tiene en el tablero.
+  function decoys(pz, p){
+    const g = pz.grid, n = pz.size, a = p.word[0], b = p.word[1]; let k = 0;
+    for (let i = 0; i < g.length; i++){ if (g[i] !== a) continue; const r = Math.floor(i/n), c = i%n;
+      for (const [dr, dc] of DIRS){ const r2 = r+dr, c2 = c+dc; if (r2 >= 0 && c2 >= 0 && r2 < n && c2 < n && g[r2*n+c2] === b) k++; } }
+    return Math.max(0, k - 1);
+  }
+  // Puntos = base por longitud (suave: las cortas no salen regaladas) × dirección × camuflaje × nivel
+  function points(pz, idx, level){
+    const p = pz.places[idx], L = p.word.length;
+    if (!pz.dec) pz.dec = pz.places.map(q => decoys(pz, q));
+    const max = Math.max(1, ...pz.dec);
+    const dir = DIR_F[p.d], camo = 1 + 0.4 * pz.dec[idx] / max, lvl = 1 + level * 0.1;
+    return {pts: Math.round((40 + 3*L) * dir * camo * lvl / 5) * 5, dir, camo};
+  }
+
+  const encode = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const decode = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+
+  return {DIRS, LEVELS, LIMIT, MIN_SIZE, MAX_SIZE, THEMES, BANKS, generate, verify, match, points, lineCells, encode, decode, rng};
+})();
+if (typeof module !== 'undefined') module.exports = WA;
+</script>
+
+<!-- INTERFAZ -->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ARROWS = ['→','↘','↓','↙','←','↖','↑','↗'];
+  const GRID_POS = [5,8,7,6,3,0,1,2]; // posición de cada dirección en la rejilla 3x3
+  const HINT_COST = 25, HINT_COST_VS = 40, HINTS_VS = 2, REC_KEY = 'wordarena.records.v2';
+  const bus = new EventTarget(); // eventos de juego ('found', 'end') para un futuro modo online
+  const S = {mode:'solo', dirs:new Set([0,1,2]), cfg:null, pz:null, g:null, net:null};
+  // Red: anfitrión (J1) = árbitro; invitado (J2) envía sus selecciones y recibe el estado
+  const NET = {peer:null, conn:null, role:null, code:null, me:0};
+  const connected = () => !!(NET.conn && NET.conn.open);
+  const send = o => { if (connected()) try { NET.conn.send(o); } catch {} };
+  const meP = () => S.net ? NET.me : S.g.p;
+  const who2txt = w => S.net ? (w === NET.me ? 'Tú' : S.cfg.mode === 'vs' ? 'Rival' : 'Compañero') : 'J' + (w + 1);
+
+  // ---------- utilidades ----------
+  const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + id)); document.body.classList.toggle('ingame', id === 'game'); window.scrollTo(0,0); if (id === 'home') renderRecords(); };
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+  let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); };
+  const store = { get(){ try { return JSON.parse(localStorage.getItem(REC_KEY)) || []; } catch { return []; } }, set(v){ try { localStorage.setItem(REC_KEY, JSON.stringify(v)); } catch {} } };
+  const MODES = {solo:'Solitario', coop:'Cooperativo', vs:'1 VS 1'};
+  const randSeed = () => (crypto.getRandomValues(new Uint32Array(1))[0]);
+
+  // ---------- configuración ----------
+  for (const k in WA.THEMES) $('theme').add(new Option(WA.THEMES[k][0], k));
+  WA.LEVELS.forEach((l, i) => $('level').add(new Option(`${l.name} (${l.min}–${l.max})`, i)));
+  $('size').add(new Option('Automático', 0));
+  for (let s = WA.MIN_SIZE; s <= WA.MAX_SIZE; s++) $('size').add(new Option(s + ' × ' + s, s));
+  const dirBtns = new Array(9);
+  for (let p = 0; p < 9; p++){ const b = document.createElement('button'); b.type = 'button'; dirBtns[p] = b; $('dirs').appendChild(b); }
+  dirBtns[4].className = 'c';
+  ARROWS.forEach((a, d) => { const b = dirBtns[GRID_POS[d]]; b.textContent = a; b.title = 'Dirección ' + a; b.onclick = () => { if (S.dirs.has(d) && S.dirs.size === 1) return toast('Al menos una dirección'); S.dirs.has(d) ? S.dirs.delete(d) : S.dirs.add(d); paintDirs(); }; });
+  const paintDirs = () => ARROWS.forEach((_, d) => dirBtns[GRID_POS[d]].classList.toggle('on', S.dirs.has(d)));
+
+  const maxWords = () => WA.LIMIT[S.mode];
+  function setMode(m){
+    S.mode = m;
+    $('mode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+    $('level').options[7].disabled = m === 'solo';
+    $('mode').querySelector('[data-v=solo]').disabled = NET.role === 'host';
+    if (m === 'solo' && +$('level').value === 7) { $('level').value = 6; onLevel(); }
+    $('modeInfo').textContent = m === 'solo' ? 'Hasta 60 palabras.' : (NET.role === 'host' && connected() ? 'Sala online ' + NET.code + ' · 2 dispositivos' : 'Mismo dispositivo, 2 jugadores') + ' · hasta 75 palabras.';
+    $('count').max = maxWords(); clampCount(); rangeTxt(); hidePreview();
+  }
+  function onLevel(){
+    const l = WA.LEVELS[+$('level').value];
+    $('count').value = l.min; S.dirs = new Set(l.dirs); paintDirs();
+    rangeTxt(); autoMins(); hidePreview();
+  }
+  function rangeTxt(){ const l = WA.LEVELS[+$('level').value]; $('rangeInfo').textContent = `Rango del nivel: ${l.min}–${Math.min(l.max, maxWords())} palabras.`; }
+  function clampCount(){ const v = Math.round(+$('count').value) || 3; $('count').value = Math.min(maxWords(), Math.max(3, v)); }
+  function autoMins(){ $('mins').value = Math.max(1, Math.ceil(+$('count').value * 20 / 60)); }
+  const syncTime = () => { const cd = $('tmode').value === 'cd'; $('mins').classList.toggle('hidden', !cd); $('minsLbl').classList.toggle('hidden', !cd); };
+
+  $('mode').onclick = e => { if (e.target.dataset.v) setMode(e.target.dataset.v); };
+  $('level').onchange = onLevel;
+  $('count').onchange = () => { clampCount(); autoMins(); hidePreview(); };
+  $('rnd').onchange = () => { $('count').disabled = $('rnd').checked; hidePreview(); };
+  $('tmode').onchange = () => { syncTime(); hidePreview(); };
+  ['theme','size','mins'].forEach(id => $(id).onchange = hidePreview);
+  function hidePreview(){ $('preview').classList.add('hidden'); $('shareUrl').classList.add('hidden'); }
+
+  function readCfg(){
+    const level = +$('level').value, l = WA.LEVELS[level];
+    let n = +$('count').value;
+    if ($('rnd').checked){ const hi = Math.min(l.max, maxWords()); n = l.min + Math.floor(Math.random() * (hi - l.min + 1)); $('count').value = n; }
+    n = Math.min(maxWords(), Math.max(3, n));
+    return {mode:S.mode, theme:$('theme').value, level, n, size:+$('size').value, dirs:[...S.dirs].sort(), time:$('tmode').value, mins:Math.max(1, +$('mins').value || 1), seed:randSeed()};
+  }
+  function applyCfg(c){
+    setMode(WA.LIMIT[c.mode] ? c.mode : 'solo'); $('theme').value = c.theme; $('level').value = c.level; onLevel();
+    $('count').value = c.n; $('size').value = c.size; S.dirs = new Set(c.dirs); paintDirs(); $('tmode').value = c.time; $('mins').value = c.mins; syncTime();
+  }
+  function generate(cfg){
+    try { S.cfg = cfg; S.pz = WA.generate(cfg); } catch (err) { toast(err.message); return; }
+    const pz = S.pz, l = WA.LEVELS[cfg.level];
+    $('sum').innerHTML = `<span><b>${pz.words.length}</b> palabras</span><span>Tablero <b>${pz.size}×${pz.size}</b></span><span>${WA.THEMES[cfg.theme][0]}</span><span>${l.name}</span><span>${MODES[cfg.mode]}</span><span>${cfg.time === 'cd' ? 'Contrarreloj ' + cfg.mins + ' min' : 'Tiempo libre'}</span><span>${cfg.dirs.map(d => ARROWS[d]).join(' ')}</span>` + (pz.enlarged ? '<span>Tablero ampliado para que quepan todas</span>' : '');
+    $('pwords').innerHTML = [...pz.words].sort((a,b) => a.localeCompare(b, 'es')).map(w => `<li>${w}</li>`).join('');
+    $('preview').classList.remove('hidden'); $('shareUrl').classList.add('hidden');
+    $('preview').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  $('gen').onclick = () => generate(readCfg());
+  $('regen').onclick = () => generate({...S.cfg, seed:randSeed()});
+  $('share').onclick = () => {
+    const url = location.href.split('#')[0] + '#g=' + WA.encode(S.cfg), inp = $('shareUrl');
+    inp.value = url; inp.classList.remove('hidden'); inp.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Enlace copiado: misma sopa en otro dispositivo'), () => toast('Copia el enlace manualmente'));
+  };
+  $('start').onclick = () => { if (NET.role === 'host' && connected()) send({t:'start', cfg:S.cfg}); startGame(); };
+  $('goConfig').onclick = () => show('config');
+  $('quick').onclick = () => {
+    const keys = Object.keys(WA.THEMES); setMode('solo');
+    $('theme').value = keys[Math.floor(Math.random() * keys.length)]; $('level').value = 2; onLevel(); $('rnd').checked = true; $('count').disabled = true; $('size').value = 0; $('tmode').value = 'free'; syncTime();
+    show('config'); generate(readCfg());
+  };
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  $('logo').onclick = () => { stopTimer(); show('home'); };
+
+  // ---------- juego ----------
+  const board = $('board');
+  function startGame(){
+    const pz = S.pz, two = S.cfg.mode !== 'solo';
+    S.g = {found:new Map(), owner:new Int8Array(pz.size*pz.size).fill(-1), pts:[0,0], pen:[0,0], hints:S.cfg.mode === 'vs' ? [HINTS_VS, HINTS_VS] : [Math.max(1, Math.round(pz.words.length / 8)), 0], hintsUsed:[0,0], p:0, pend:null, start:performance.now(), elapsed:0, over:false, sel:null};
+    board.style.gridTemplateColumns = `repeat(${pz.size},minmax(0,1fr))`;
+    board.innerHTML = pz.grid.map((ch, i) => `<div class="cell" data-i="${i}">${ch}</div>`).join('');
+    S.cells = [...board.children];
+    $('wlist').innerHTML = pz.words.map((w, i) => `<li data-i="${i}">${w}</li>`).join('');
+    S.net = two && connected() ? NET.role : null;
+    $('netState').classList.toggle('hidden', !S.net);
+    $('players').classList.toggle('hidden', !two); $('players').classList.toggle('net', !!S.net);
+    $('players').querySelectorAll('button').forEach((b, i) => b.firstChild.textContent = 'J' + (i + 1) + (S.net && i === NET.me ? ' (tú)' : '') + ' · ');
+    setPlayer(S.net ? NET.me : 0);
+    $('quit').textContent = S.net ? 'Terminar' : 'Rendirse'; $('rWait').classList.add('hidden'); ['again','newG'].forEach(id => $(id).classList.remove('hidden'));
+    $('gScoreLbl').textContent = S.cfg.mode === 'vs' ? 'J1 / J2' : 'PUNTOS';
+    $('hint').classList.remove('hidden'); $('quit').classList.remove('hidden'); $('backRes').classList.add('hidden');
+    $('topInfo').textContent = WA.THEMES[S.cfg.theme][0] + ' · ' + WA.LEVELS[S.cfg.level].name;
+    show('game'); sizeCells(); requestAnimationFrame(sizeCells); updateHud();
+    stopTimer(); S.timer = setInterval(tick, 250);
+  }
+  function sizeCells(){
+    if (!S.pz || !$('s-game').classList.contains('active')) return;
+    const n = S.pz.size, wrap = board.parentNode, land = matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+    board.style.width = '0px';
+    const availW = land ? innerWidth * 0.62 : wrap.clientWidth;
+    const availH = innerHeight - (land ? 16 : board.getBoundingClientRect().top + scrollY + 10);
+    const cell = Math.max(11, Math.floor((Math.min(availW, availH) - 4 - (n - 1)) / n)); // borde 2+2 y huecos de 1px
+    board.style.width = (cell * n + (n - 1) + 4) + 'px'; board.style.setProperty('--cell', cell + 'px');
+    if (cell < 16 && matchMedia('(pointer:coarse)').matches && !S.tipShown){ S.tipShown = true; toast('Casillas pequeñas: amplía con dos dedos o toca la primera y la última letra'); }
+  }
+  addEventListener('resize', sizeCells); addEventListener('orientationchange', () => setTimeout(sizeCells, 200));
+  const stopTimer = () => clearInterval(S.timer);
+  function tick(){
+    const g = S.g; if (g.over) return;
+    g.elapsed = (performance.now() - g.start) / 1000;
+    if (S.cfg.time === 'cd'){ const left = S.cfg.mins*60 - g.elapsed; $('gTime').textContent = fmt(left); $('gTime').parentNode.classList.toggle('warn', left <= 15); if (left <= 0) return S.net === 'guest' ? null : finish(false); }
+    else $('gTime').textContent = fmt(g.elapsed);
+  }
+  function setPlayer(p){ S.g.p = p; $('players').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.p === p)); if (S.pz && $('gFound').textContent) updateHud(); }
+  $('players').onclick = e => { const b = e.target.closest('button'); if (b && !S.net) setPlayer(+b.dataset.p); };
+  const score = i => Math.max(0, S.g.pts[i] - S.g.pen[i]);
+  function updateHud(){
+    const g = S.g, n = S.pz.words.length;
+    $('gFound').textContent = g.found.size + '/' + n;
+    $('gScore').textContent = S.cfg.mode === 'vs' ? score(0) + ' / ' + score(1) : Math.max(0, g.pts[0] + g.pts[1] - g.pen[0] - g.pen[1]);
+    $('players').querySelectorAll('span').forEach((s, i) => s.textContent = score(i));
+    const hp = S.cfg.mode === 'vs' ? meP() : 0;
+    $('hint').textContent = (S.cfg.mode === 'vs' ? 'Pista J' + (hp + 1) : 'Pista') + ' (' + g.hints[hp] + ')'; $('hint').disabled = !g.hints[hp];
+  }
+
+  // Selección con ratón y táctil (Pointer Events) ajustada a 8 direcciones
+  function cellAt(e){
+    const r = board.getBoundingClientRect(), n = S.pz.size;
+    const c = Math.min(n-1, Math.max(0, Math.floor((e.clientX - r.left - 2) / (r.width - 4) * n)));
+    const rw = Math.min(n-1, Math.max(0, Math.floor((e.clientY - r.top - 2) / (r.height - 4) * n)));
+    return rw*n + c;
+  }
+  function snap(a, b){
+    const n = S.pz.size, r0 = Math.floor(a/n), c0 = a%n, dr = Math.floor(b/n) - r0, dc = b%n - c0;
+    if (!dr && !dc) return [a];
+    const d = ((Math.round(Math.atan2(dr, dc) / (Math.PI/4)) % 8) + 8) % 8; // 0:→ 1:↘ 2:↓ ...
+    const [sr, sc] = WA.DIRS[d];
+    let len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+    while (len > 1){ const er = r0 + sr*(len-1), ec = c0 + sc*(len-1); if (er >= 0 && ec >= 0 && er < n && ec < n) break; len--; }
+    return WA.lineCells(n, a, d, len);
+  }
+  function paintSel(cells){ S.cells.forEach(c => c.classList.remove('sel')); cells.forEach(i => S.cells[i].classList.add('sel')); }
+  board.addEventListener('pointerdown', e => {
+    const g = S.g; if (!g || g.over || g.sel) return;
+    e.preventDefault(); board.setPointerCapture(e.pointerId);
+    const a = cellAt(e); g.sel = {id:e.pointerId, a, cells:[a]}; paintSel(g.sel.cells);
+  });
+  board.addEventListener('pointermove', e => { const s = S.g && S.g.sel; if (!s || s.id !== e.pointerId) return; s.cells = snap(s.a, cellAt(e)); paintSel(s.cells); });
+  const endSel = e => {
+    const g = S.g, s = g && g.sel; if (!s || s.id !== e.pointerId) return;
+    g.sel = null; paintSel([]);
+    if (g.over) return;
+    if (s.cells.length < 2){ // toque: primera pulsación marca inicio, segunda marca final
+      const a = s.cells[0], P = g.pend;
+      if (P != null) S.cells[P].classList.remove('pend');
+      if (P == null || P === a){ g.pend = P === a ? null : a; if (g.pend != null) S.cells[a].classList.add('pend'); return; }
+      g.pend = null; s.cells = snap(P, a);
+      if (s.cells[s.cells.length-1] !== a){ g.pend = a; S.cells[a].classList.add('pend'); return; } // no alineadas: nuevo inicio
+    } else if (g.pend != null){ S.cells[g.pend].classList.remove('pend'); g.pend = null; }
+    const idx = WA.match(S.pz, s.cells[0], s.cells[s.cells.length-1]);
+    if (S.net === 'guest' && !connected()){ toast('Sin conexión: reconectando…'); return; }
+    if (idx >= 0 && !g.found.has(idx)){ if (S.net === 'guest') send({t:'claim', a:s.cells[0], b:s.cells[s.cells.length-1]}); else found(idx); }
+    else { s.cells.forEach(i => S.cells[i].classList.add('bad')); setTimeout(() => s.cells.forEach(i => S.cells[i].classList.remove('bad')), 300); }
+  };
+  board.addEventListener('pointerup', endSel);
+  board.addEventListener('pointercancel', endSel);
+
+  function found(idx, whoArg, ptsArg, quiet){
+    const g = S.g; if (!g || g.over || g.found.has(idx)) return;
+    const p = S.pz.places[idx], who = whoArg != null ? whoArg : S.cfg.mode === 'solo' ? 0 : meP();
+    const r = WA.points(S.pz, idx, S.cfg.level), dir = r.dir, pts = ptsArg != null ? ptsArg : r.pts;
+    g.found.set(idx, who); g.pts[who] += pts;
+    p.cells.forEach(i => { g.owner[i] = who; S.cells[i].classList.remove('f1','f2'); S.cells[i].classList.add(who ? 'f2' : 'f1'); });
+    $('wlist').children[idx].classList.add(who ? 'd2' : 'd1');
+    if (!quiet) toast((S.cfg.mode === 'solo' ? '' : who2txt(who) + ': ') + p.word + ' +' + pts + (dir > 1 ? '  ' + ARROWS[p.d] + ' ×' + dir : ''));
+    bus.dispatchEvent(new CustomEvent('found', {detail:{idx, who, pts}}));
+    if (S.net === 'host'){ send({t:'found', idx, who, pts}); sendState(); }
+    updateHud();
+    if (g.found.size === S.pz.words.length && S.net !== 'guest') finish(true);
+  }
+  const pulse = idx => { const p = S.pz.places[idx], c = S.cells[p.start]; c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); setTimeout(() => c.classList.remove('hint'), 2100); toast('Pista: empieza por ' + p.word[0]); };
+  function doHint(who){ // árbitro local: devuelve la palabra elegida o -1
+    const g = S.g, hp = S.cfg.mode === 'vs' ? who : 0; if (!g || g.over || !g.hints[hp]) return -1;
+    const left = S.pz.places.map((_, i) => i).filter(i => !g.found.has(i)); if (!left.length) return -1;
+    const idx = left[Math.floor(Math.random() * left.length)], cost = S.cfg.mode === 'vs' ? HINT_COST_VS : HINT_COST;
+    g.hints[hp]--; g.hintsUsed[who]++; g.pen[who] += cost; updateHud();
+    if (S.net === 'host'){ sendState(); if (who !== NET.me) send({t:'hint', idx}); }
+    if (!S.net || who === NET.me) pulse(idx); else toast(who2txt(who) + ' ha usado una pista (−' + cost + ')');
+    return idx;
+  }
+  $('hint').onclick = () => { if (S.net === 'guest') send({t:'hint'}); else doHint(S.cfg.mode === 'solo' ? 0 : meP()); };
+  $('quit').onclick = () => { if (S.net === 'guest') send({t:'quit'}); else finish(false); };
+  const sendState = () => { const g = S.g; send({t:'state', pts:g.pts, pen:g.pen, hints:g.hints, hintsUsed:g.hintsUsed, found:[...g.found]}); };
+
+  function finish(complete){
+    const g = S.g; if (g.over) return;
+    g.elapsed = (performance.now() - g.start) / 1000; g.over = true; stopTimer();
+    if (S.net === 'host') send({t:'end', complete});
+    g.elapsed = Math.min(g.elapsed, S.cfg.time === 'cd' ? S.cfg.mins*60 : Infinity);
+    const n = S.pz.words.length, lv = S.cfg.level, vs = S.cfg.mode === 'vs';
+    let bonus = 0, tbonus = 0;
+    if (complete && !vs){
+      bonus = 50 * (lv + 1);
+      tbonus = Math.round(S.cfg.time === 'cd' ? (S.cfg.mins*60 - g.elapsed) * 3 : Math.max(0, n*15 - g.elapsed) * 2);
+    }
+    const wordPts = g.pts[0] + g.pts[1], pen = g.pen[0] + g.pen[1];
+    const total = vs ? Math.max(score(0), score(1)) : Math.max(0, wordPts - pen + bonus + tbonus);
+    // Marca las no encontradas para "Ver solución"
+    S.pz.places.forEach((p, i) => { if (!g.found.has(i)){ p.cells.forEach(c => { if (g.owner[c] < 0) S.cells[c].classList.add('miss'); }); $('wlist').children[i].classList.add('m'); } });
+    // Récord local
+    const recs = store.get(), rec = {s:total, m:S.cfg.mode, t:S.cfg.theme, l:lv, n, f:g.found.size, sec:Math.round(g.elapsed), d:Date.now()};
+    recs.push(rec); recs.sort((a, b) => b.s - a.s); const top = recs.slice(0, 10); store.set(top);
+    const isRec = total > 0 && top[0] === rec;
+    // Pantalla de resultados
+    $('rTitle').textContent = complete ? '¡Sopa completada!' : (S.cfg.time === 'cd' && g.elapsed >= S.cfg.mins*60 ? 'Se acabó el tiempo' : 'Partida terminada');
+    if (vs){
+      const a = score(0), b = score(1), fw = [0,0]; g.found.forEach(w => fw[w]++);
+      // Desempate: más puntos → más palabras → menos pistas
+      let win = a !== b ? (a > b ? 0 : 1) : fw[0] !== fw[1] ? (fw[0] > fw[1] ? 0 : 1) : g.hintsUsed[0] !== g.hintsUsed[1] ? (g.hintsUsed[0] < g.hintsUsed[1] ? 0 : 1) : -1;
+      const why = a !== b ? '' : fw[0] !== fw[1] ? ' (desempate por palabras)' : win >= 0 ? ' (desempate por menos pistas)' : '';
+      $('rScore').textContent = a + ' – ' + b; $('rSub').textContent = win < 0 ? 'Empate total' : 'Gana J' + (win + 1) + why;
+      g.fw = fw;
+    }
+    else { $('rScore').textContent = total; $('rSub').textContent = isRec ? '¡Nuevo récord!' : ''; }
+    const rows = [['Encontradas', g.found.size + ' / ' + n], ['Tiempo', fmt(g.elapsed)], ['Puntos por palabras', wordPts], ['Pistas usadas', (g.hintsUsed[0] + g.hintsUsed[1]) + (pen ? ' (−' + pen + ')' : '')]];
+    if (!vs) rows.push(['Bonus por completar', bonus], ['Bonus por tiempo', tbonus]);
+    if (S.cfg.mode !== 'solo') rows.push(['Puntos J1 / J2', score(0) + ' / ' + score(1)]);
+    if (vs) rows.push(['Palabras J1 / J2', g.fw[0] + ' / ' + g.fw[1]], ['Pistas J1 / J2', g.hintsUsed[0] + ' / ' + g.hintsUsed[1]]);
+    $('rTable').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+    const miss = S.pz.words.filter((_, i) => !g.found.has(i));
+    $('rMissWrap').classList.toggle('hidden', !miss.length); $('rMiss').innerHTML = miss.map(w => `<li>${w}</li>`).join('');
+    $('hint').classList.add('hidden'); $('quit').classList.add('hidden'); $('backRes').classList.remove('hidden');
+    const waitHost = S.net === 'guest'; $('rWait').classList.toggle('hidden', !waitHost); ['again','newG'].forEach(id => $(id).classList.toggle('hidden', waitHost));
+    bus.dispatchEvent(new CustomEvent('end', {detail:{complete, total}}));
+    setTimeout(() => show('results'), complete ? 700 : 0);
+  }
+  $('seeSol').onclick = () => { show('game'); sizeCells(); };
+  $('backRes').onclick = () => show('results');
+  $('again').onclick = () => { if (S.net === 'host' && connected()) send({t:'start', cfg:S.cfg}); startGame(); };
+  $('newG').onclick = () => { hidePreview(); show('config'); };
+
+  // ---------- récords ----------
+  function renderRecords(){
+    const r = store.get();
+    $('noRec').classList.toggle('hidden', r.length > 0);
+    $('records').innerHTML = r.map(x => `<li><b>${x.s}</b> · ${MODES[x.m]} · ${WA.THEMES[x.t] ? WA.THEMES[x.t][0] : x.t} · ${WA.LEVELS[x.l].name} · ${x.f}/${x.n} · ${fmt(x.sec)}</li>`).join('');
+  }
+  $('clearRec').onclick = () => { store.set([]); renderRecords(); };
+
+  // ---------- sala online (PeerJS / WebRTC, sin servidor propio) ----------
+  // Anfitrión = árbitro. Conexión directa entre dispositivos; si la red no lo permite, pasa por servidores TURN (relé).
+  const PEER_SRC = window.WA_PEER_SRC || 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  const EXTRA_TURN = []; // opcional: TURN propio, p. ej. {urls:'turns:xxx:443?transport=tcp', username:'…', credential:'…'}
+  const PEER_OPTS = window.WA_PEER_OPTS || {config:{iceServers:[
+    {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+    {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp'},
+    ...EXTRA_TURN]}};
+  const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', HB_MS = 2500, LOST_MS = 10000, CONNECT_MS = 25000, MAX_RETRY = 25;
+  const status = (txt, cls) => { const el = $('roomStatus'); el.textContent = txt; el.className = 'status' + (cls ? ' ' + cls : ''); };
+  const netBadge = (txt, cls) => { const b = $('netState'); b.textContent = txt; b.className = 'netstate' + (cls ? ' ' + cls : ''); b.classList.toggle('hidden', !txt); };
+  const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PEER_SRC; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('No se pudo cargar el módulo online. Revisa la conexión a internet.')); }; document.head.appendChild(sc); });
+  const peerId = c => 'wordarena-v1-' + c.toLowerCase();
+  const tok = (() => { try { let t = sessionStorage.getItem('wa.tok'); if (!t){ t = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('wa.tok', t); } return t; } catch { return Math.random().toString(36).slice(2, 12); } })();
+  Object.assign(NET, {tok, last:0, hb:null, retry:0, guestTok:null, opened:false, ever:false, leaving:false, timer:null});
+  const alive = () => connected() && Date.now() - NET.last < LOST_MS;
+
+  function leaveRoom(){
+    NET.leaving = true; clearInterval(NET.hb); clearTimeout(NET.timer);
+    try { NET.conn && NET.conn.close(); NET.peer && NET.peer.destroy(); } catch {}
+    Object.assign(NET, {peer:null, conn:null, role:null, code:null, me:0, retry:0, guestTok:null, opened:false, ever:false});
+    $('roomInfo').classList.add('hidden'); $('roomStart').classList.remove('hidden'); $('roomCfg').classList.add('hidden'); $('roomUrl').classList.add('hidden'); netBadge(''); setMode(S.mode);
+  }
+  function showRoom(code, role){ NET.code = code; $('roomCode').textContent = code; $('roomStart').classList.add('hidden'); $('roomInfo').classList.remove('hidden'); $('copyRoom').classList.toggle('hidden', role !== 'host'); }
+
+  // --- anfitrión ---
+  async function createRoom(){
+    leaveRoom(); status('Creando sala…');
+    try { await loadPeer(); } catch (e) { return status(e.message, 'err'); }
+    NET.leaving = false; NET.role = 'host'; NET.me = 0;
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => ROOM_CHARS[b % ROOM_CHARS.length]).join('');
+    showRoom(code, 'host'); hostPeer(code);
+  }
+  function hostPeer(code){
+    if (NET.leaving) return;
+    status(NET.opened ? 'Recuperando la sala ' + code + '…' : 'Conectando con el servidor de salas…');
+    const peer = NET.peer = new Peer(peerId(code), PEER_OPTS);
+    peer.on('open', () => { NET.retry = 0; const first = !NET.opened; NET.opened = true;
+      if (!alive()) status(first ? 'Sala lista. Pasa el código o la invitación. Mantén esta pantalla abierta hasta que tu rival entre.' : 'Sala recuperada. Esperando al rival…'); });
+    peer.on('connection', c => {
+      const t = c.metadata && c.metadata.tok;
+      if (alive() && t !== NET.guestTok){ c.on('open', () => { c.send({t:'full'}); setTimeout(() => c.close(), 500); }); return; }
+      if (NET.conn && NET.conn !== c){ const old = NET.conn; NET.conn = null; try { old.close(); } catch {} }
+      NET.guestTok = t; bindConn(c);
+    });
+    peer.on('disconnected', () => { if (!NET.leaving && !peer.destroyed) setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch {} }, 1500); });
+    peer.on('error', e => {
+      if (NET.leaving || NET.peer !== peer) return;
+      if (e.type === 'unavailable-id'){
+        if (!NET.opened){ try { peer.destroy(); } catch {} return createRoom(); } // código ocupado: otro
+        try { peer.destroy(); } catch {} // el servidor aún guarda nuestra sala: reintentar el MISMO código
+        return retryLater(() => hostPeer(code), 'Recuperando la sala ' + code + '…');
+      }
+      if (e.type === 'peer-unavailable') return;
+      if (['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){ if (peer.destroyed) retryLater(() => hostPeer(code), netError(e)); else status(netError(e), 'err'); return; }
+      status(netError(e), 'err');
+    });
+  }
+  function retryLater(fn, msg){
+    if (NET.leaving) return;
+    if (++NET.retry > MAX_RETRY){ status('No se pudo recuperar la conexión. Crea o únete a una sala nueva.', 'err'); netBadge('Sin conexión', 'err'); return giveUp(); }
+    status(msg, 'err'); clearTimeout(NET.timer); NET.timer = setTimeout(fn, Math.min(6000, 1000 + NET.retry * 700));
+  }
+
+  // --- invitado ---
+  async function joinRoom(raw){
+    const code = (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 6) return toast('El código tiene 6 caracteres');
+    leaveRoom(); status('Conectando…');
+    try { await loadPeer(); } catch (e) { return status(e.message, 'err'); }
+    NET.leaving = false; NET.role = 'guest'; NET.me = 1; showRoom(code, 'guest'); status('Buscando la sala…'); guestPeer();
+  }
+  function guestPeer(){
+    if (NET.leaving) return;
+    const peer = NET.peer = new Peer(PEER_OPTS);
+    peer.on('open', () => connectGuest());
+    peer.on('disconnected', () => { if (!NET.leaving && !peer.destroyed) setTimeout(() => { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch {} }, 1500); });
+    peer.on('error', e => {
+      if (NET.leaving || NET.peer !== peer) return;
+      if (e.type === 'peer-unavailable'){
+        if (NET.ever || NET.retry < 3) return retryLater(connectGuest, NET.ever ? 'El anfitrión no responde. Reintentando…' : 'Buscando la sala…');
+        return status('Sala no encontrada. Revisa el código. Si el anfitrión cambió de app o bloqueó la pantalla, que vuelva al juego y pulsa Unirse otra vez.', 'err');
+      }
+      if (peer.destroyed) return retryLater(guestPeer, netError(e));
+      status(netError(e), 'err');
+    });
+  }
+  function connectGuest(){
+    if (NET.leaving || NET.role !== 'guest' || alive()) return;
+    const peer = NET.peer;
+    if (!peer || peer.destroyed) return guestPeer();
+    if (peer.disconnected){ try { peer.reconnect(); } catch { guestPeer(); } return; }
+    bindConn(peer.connect(peerId(NET.code), {reliable:true, serialization:'json', metadata:{tok:NET.tok}}));
+  }
+
+  // --- conexión común: latido, pérdida y reconexión ---
+  const netError = e => ['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type) ? 'Sin conexión con el servidor de salas. Reintentando…' : e.type === 'browser-incompatible' ? 'Este navegador no permite partidas online. Prueba con Chrome, Safari o Firefox actualizados.' : e.type === 'webrtc' ? 'La red bloquea la conexión. Probad otra red (wifi o datos).' : 'Error de conexión (' + e.type + ').';
+  function bindConn(c){
+    NET.conn = c;
+    const t = setTimeout(() => { if (NET.conn === c && !c.open){ status(NET.retry >= 2 ? 'No se consigue conectar: la red de uno de los dos es muy restrictiva (wifi de empresa, hotel…). Probad con datos móviles u otra wifi.' : 'Conexión lenta, reintentando…', 'err'); lost(c); } }, CONNECT_MS);
+    c.on('open', () => {
+      clearTimeout(t); NET.last = Date.now(); NET.retry = 0; NET.ever = true; startHB(); netBadge('● Online', 'ok');
+      if (NET.role === 'host'){
+        status('Rival conectado ✓ ' + (S.g && S.net ? 'Partida sincronizada.' : 'Configura la partida (Cooperativo o 1 VS 1).'), 'ok'); $('roomCfg').classList.remove('hidden'); toast('Rival conectado');
+        if (S.g && S.net) sendSync();
+      } else status('Conectado ✓ Esperando a que el anfitrión configure la partida…', 'ok');
+    });
+    c.on('data', m => { if (NET.conn === c){ NET.last = Date.now(); onMsg(m); } });
+    c.on('close', () => lost(c));
+    c.on('error', () => lost(c));
+  }
+  function startHB(){ clearInterval(NET.hb); NET.hb = setInterval(() => { if (!NET.conn) return; if (NET.conn.open) send({t:'ping'}); if (Date.now() - NET.last > LOST_MS) lost(NET.conn); }, HB_MS); }
+  function lost(c){
+    if (NET.conn !== c || NET.leaving) return;
+    NET.conn = null; try { c.close(); } catch {}
+    netBadge('● Reconectando…', 'err');
+    if (NET.role === 'host'){ status('Se ha perdido la conexión con el rival. Esperando a que vuelva…', 'err'); if (S.g && !S.g.over && S.net) toast('Rival desconectado: puede volver a entrar'); }
+    else { toast('Conexión perdida: reconectando…'); retryLater(connectGuest, 'Reconectando con la sala…'); }
+  }
+  function giveUp(){ if (S.g && !S.g.over && S.net){ S.net = null; $('players').classList.remove('net'); toast('Sin conexión: la partida sigue solo en este dispositivo'); } }
+  document.addEventListener('visibilitychange', () => { // móviles: al volver a la app, recuperar la conexión
+    if (document.hidden || !NET.role || NET.leaving) return;
+    const peer = NET.peer;
+    if (NET.role === 'host'){ if (!peer || peer.destroyed) hostPeer(NET.code); else if (peer.disconnected) try { peer.reconnect(); } catch {} }
+    else if (!alive()){ NET.retry = 0; connectGuest(); }
+  });
+
+  // --- mensajes ---
+  function sendSync(){ const g = S.g; send({t:'sync', cfg:S.cfg, found:[...g.found], pts:g.pts, pen:g.pen, hints:g.hints, hintsUsed:g.hintsUsed, elapsed:g.over ? g.elapsed : (performance.now() - g.start) / 1000, over:g.over, complete:g.over && g.found.size === S.pz.words.length}); }
+  const cleanCfg = c => ({mode:c.mode === 'vs' ? 'vs' : 'coop', theme:WA.THEMES[c.theme] ? c.theme : 'animales', level:Math.min(7, Math.max(0, c.level|0)), n:Math.min(75, Math.max(3, c.n|0)), size:Math.min(30, Math.max(0, c.size|0)), dirs:(c.dirs || []).filter(d => d >= 0 && d < 8), time:c.time === 'cd' ? 'cd' : 'free', mins:Math.max(1, c.mins|0), seed:c.seed >>> 0});
+  function newGameFrom(c){ try { S.cfg = cleanCfg(c); S.pz = WA.generate(S.cfg); } catch { toast('No se pudo crear la sopa recibida'); return false; } startGame(); return true; }
+  function onMsg(m){
+    if (!m || typeof m !== 'object' || m.t === 'ping') return;
+    const g = S.g, live = g && !g.over && S.net;
+    if (NET.role === 'host'){
+      if (!live) return;
+      if (m.t === 'claim'){ const idx = WA.match(S.pz, +m.a, +m.b); if (idx >= 0 && !g.found.has(idx)) found(idx, 1); else sendState(); }
+      else if (m.t === 'hint') doHint(1);
+      else if (m.t === 'quit') finish(false);
+      return;
+    }
+    // invitado
+    if (m.t === 'full'){ NET.conn = null; NET.leaving = true; status('La sala ya tiene dos jugadores.', 'err'); return; }
+    if (m.t === 'start' && m.cfg){ newGameFrom(m.cfg); return; }
+    if (m.t === 'sync' && m.cfg){ // reconexión: reconstruir la partida exactamente como la tiene el anfitrión
+      const same = !!(S.g && S.cfg && S.cfg.seed === (m.cfg.seed >>> 0));
+      if (!same && !newGameFrom(m.cfg)) return;
+      const G = S.g;
+      (m.found || []).forEach(([i, w]) => { if (Number.isInteger(i) && !G.found.has(i)) found(i, w ? 1 : 0, 0, true); });
+      ['pts','pen','hints','hintsUsed'].forEach(k => { if (Array.isArray(m[k])) G[k] = m[k].map(Number); });
+      if (!G.over) G.start = performance.now() - (+m.elapsed || 0) * 1000;
+      updateHud(); toast('Partida sincronizada');
+      if (m.over && !G.over) finish(!!m.complete);
+      return;
+    }
+    if (!g) return;
+    if (m.t === 'found' && Number.isInteger(m.idx)) found(m.idx, m.who ? 1 : 0, +m.pts || 0);
+    else if (m.t === 'state'){ ['pts','pen','hints','hintsUsed'].forEach(k => { if (Array.isArray(m[k])) g[k] = m[k].map(Number); }); updateHud(); }
+    else if (m.t === 'hint' && Number.isInteger(m.idx)) pulse(m.idx);
+    else if (m.t === 'end') finish(!!m.complete);
+  }
+  $('goRoom').onclick = () => show('room');
+  $('mkRoom').onclick = createRoom;
+  $('joinBtn').onclick = () => joinRoom($('joinCode').value);
+  $('joinCode').onkeydown = e => { if (e.key === 'Enter') joinRoom($('joinCode').value); };
+  $('leaveRoom').onclick = () => { leaveRoom(); status(''); };
+  $('roomCfg').onclick = () => { if (S.mode === 'solo') setMode('coop'); else setMode(S.mode); hidePreview(); show('config'); };
+  $('copyRoom').onclick = () => {
+    const url = location.href.split('#')[0] + '#sala=' + NET.code, inp = $('roomUrl');
+    inp.value = url; inp.classList.remove('hidden'); inp.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Invitación copiada'), () => toast('Copia el enlace manualmente'));
+  };
+
+  // ---------- arranque ----------
+  setMode('solo'); $('level').value = 2; onLevel(); syncTime(); renderRecords();
+  const sala = location.hash.match(/#sala=([A-Za-z0-9]{6})/);
+  if (sala){ show('room'); $('joinCode').value = sala[1].toUpperCase(); joinRoom(sala[1]); }
+  const m = location.hash.match(/#g=([\w-]+)/);
+  if (m){ try { const c = WA.decode(m[1]); applyCfg(c); show('config'); generate(c); } catch { toast('Enlace no válido'); } }
+  window.WordArena = {WA, S, bus, NET}; // acceso para pruebas y futura capa online
+})();
+</script>
+</body>
+</html>
